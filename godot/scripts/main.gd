@@ -15,6 +15,7 @@ var health := 100
 var ammo := 30
 var reserve_ammo := 120
 var fire_cooldown := 0.0
+var jump_requested := false
 var look_touch := -1
 var last_touch := Vector2.ZERO
 var hud_label: Label
@@ -42,6 +43,9 @@ func _physics_process(delta: float) -> void:
 	var direction := (right * move_axis.x + forward * move_axis.y).normalized()
 	player.velocity.x = direction.x * PLAYER_SPEED
 	player.velocity.z = direction.z * PLAYER_SPEED
+	if jump_requested and player.is_on_floor():
+		player.velocity.y = 8.0
+	jump_requested = false
 	if not player.is_on_floor():
 		player.velocity.y -= 22.0 * delta
 	else:
@@ -49,8 +53,8 @@ func _physics_process(delta: float) -> void:
 	player.move_and_slide()
 	player.position.x = clampf(player.position.x, -ARENA_LIMIT, ARENA_LIMIT)
 	player.position.z = clampf(player.position.z, -ARENA_LIMIT, ARENA_LIMIT)
-	if direction.length() > 0.1:
-		player.rotation.y = yaw
+	# O operador acompanha a direcao da camera mesmo quando esta parado.
+	player.rotation.y = yaw
 	_update_bots(delta)
 
 func _input(event: InputEvent) -> void:
@@ -376,8 +380,7 @@ func _reload() -> void:
 	message_label.text = "RECARGADO"
 
 func _jump() -> void:
-	if player.is_on_floor():
-		player.velocity.y = 8.0
+	jump_requested = true
 
 func _update_hud() -> void:
 	if is_instance_valid(hud_label):
