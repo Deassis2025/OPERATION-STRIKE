@@ -1,0 +1,41 @@
+name: Build OPERATION STRIKE Android APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "godot/**"
+      - ".github/workflows/android-apk.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-android:
+    name: Exportar APK Android
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.7.2
+    steps:
+      - name: Baixar projeto
+        uses: actions/checkout@v4
+
+      - name: Preparar projeto Godot
+        working-directory: godot
+        run: |
+          mkdir -p ../build
+          godot --headless --editor --path . --quit
+
+      - name: Gerar APK
+        working-directory: godot
+        run: |
+          godot --headless --path . --export-debug Android ../build/operation-strike-debug.apk
+
+      - name: Publicar APK para baixar
+        uses: actions/upload-artifact@v4
+        with:
+          name: operation-strike-android-apk
+          path: build/operation-strike-debug.apk
+          if-no-files-found: error
+          retention-days: 14
