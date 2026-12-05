@@ -1,24 +1,28 @@
-# OPERATION-STRIKE
-Original 3D Android tactical shooter game
+# OPERATION STRIKE
 
+Protótipo original de jogo de tiro 3D para navegador mobile, desenvolvido para ser hospedado no GitHub Pages.
 
-## Estado do protótipo
-- Projeto configurado para Godot 4.7 com renderer Compatibility.
-- Primeira arena 3D de treinamento.
-- Personagem em terceira pessoa com câmera e movimento básico.
-- Controles iniciais pelo teclado para testar no editor.
+## Como testar
+1. Abra o site publicado pelo GitHub Pages.
+2. Toque em **JOGAR**.
+3. Use o joystick esquerdo para mover o soldado.
+4. Arraste o lado direito da tela para girar a câmera e mirar.
+5. Toque em **ATIRAR** para acertar os três bots.
 
-## Abrir no celular
-1. Baixe ou clone este repositório.
-2. Abra o projeto pelo Godot Editor para Android.
-3. Selecione a pasta que contém `project.godot`.
-4. Execute a cena principal.
+## Controles
+- Celular: joystick esquerdo, arraste a área direita para mirar e botão ATIRAR.
+- Computador: WASD para mover e espaço para disparar; arraste o mouse para mirar.
+
+## Estado atual
+- Arena 3D simples com obstáculos.
+- Personagem em terceira pessoa.
+- Controles de toque para celular.
+- Três bots de treinamento e sistema inicial de disparo/vida.
 
 ## Próximas etapas
-1. Controles touch (analógico virtual e botões).
-2. Mira e disparo.
-3. Bots de treinamento.
-4. Cenário e otimização para Android.
-5. Protótipos separados dos modos por equipes e Battle Royale.
+- Testar no Android e corrigir eventuais problemas.
+- Melhorar animações, colisões, interface e desempenho.
+- Adicionar modos de equipe e, futuramente, Battle Royale.
+- Multiplayer online exigirá uma infraestrutura de rede própria.
 
-Este projeto é original e não utiliza marcas ou arquivos proprietários de outros jogos.
+Este é um protótipo inicial. Ainda não é um jogo completo nem possui multiplayer.
