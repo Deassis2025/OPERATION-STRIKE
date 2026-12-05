@@ -394,7 +394,7 @@ func _set_move(action: String, pressed: bool) -> void:
 	move_axis.y = float(move_actions["forward"]) - float(move_actions["back"])
 
 func _set_aim(enabled: bool) -> void:
-	 aiming = enabled
+	aiming = enabled
 	camera.fov = 48.0 if aiming else 72.0
 
 func _change_sensitivity(amount: float) -> void:
