@@ -11,6 +11,9 @@ var bot_health: Dictionary = {}
 var yaw := 0.0
 var pitch := -0.10
 var move_axis := Vector2.ZERO
+var move_actions: Dictionary = {"forward": false, "back": false, "left": false, "right": false}
+var look_sensitivity := 0.006
+var aiming := false
 var health := 100
 var ammo := 30
 var reserve_ammo := 120
@@ -68,8 +71,8 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventScreenDrag and event.index == look_touch:
 		var drag_delta: Vector2 = event.position - last_touch
 		last_touch = event.position
-		yaw -= drag_delta.x * 0.006
-		pitch = clampf(pitch - drag_delta.y * 0.004, -0.65, 0.35)
+		yaw -= drag_delta.x * look_sensitivity
+		pitch = clampf(pitch - drag_delta.y * look_sensitivity * 0.67, -0.65, 0.35)
 
 func _build_world() -> void:
 	var world_env := WorldEnvironment.new()
@@ -325,6 +328,9 @@ func _build_hud() -> void:
 	_add_button(root, "ATIRAR", Vector2(-130, -115), Vector2(110, 90), "fire")
 	_add_button(root, "RECARREGAR", Vector2(-145, -45), Vector2(125, 42), "reload")
 	_add_button(root, "PULAR", Vector2(-260, -65), Vector2(95, 48), "jump")
+	_add_button(root, "MIRA", Vector2(-130, -220), Vector2(100, 54), "aim")
+	_add_button(root, "SENS -", Vector2(-250, -220), Vector2(82, 42), "sens_down")
+	_add_button(root, "SENS +", Vector2(-160, -270), Vector2(82, 42), "sens_up")
 
 func _make_label(text_value: String, font_size: int, color: Color) -> Label:
 	var label := Label.new()
@@ -366,6 +372,13 @@ func _add_button(parent: Control, text_value: String, offset: Vector2, button_si
 		button.pressed.connect(_reload)
 	elif action == "jump":
 		button.pressed.connect(_jump)
+	elif action == "aim":
+		button.toggled.connect(_set_aim)
+		button.toggle_mode = true
+	elif action == "sens_down":
+		button.pressed.connect(func(): _change_sensitivity(-0.001))
+	elif action == "sens_up":
+		button.pressed.connect(func(): _change_sensitivity(0.001))
 
 func _button_style(color: Color) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
@@ -376,12 +389,17 @@ func _button_style(color: Color) -> StyleBoxFlat:
 	return style
 
 func _set_move(action: String, pressed: bool) -> void:
-	var value := 1.0 if pressed else 0.0
-	match action:
-		"forward": move_axis.y = value if pressed else 0.0
-		"back": move_axis.y = -value if pressed else 0.0
-		"left": move_axis.x = -value if pressed else 0.0
-		"right": move_axis.x = value if pressed else 0.0
+	move_actions[action] = pressed
+	move_axis.x = float(move_actions["right"]) - float(move_actions["left"])
+	move_axis.y = float(move_actions["forward"]) - float(move_actions["back"])
+
+func _set_aim(enabled: bool) -> void:
+	 aiming = enabled
+	camera.fov = 48.0 if aiming else 72.0
+
+func _change_sensitivity(amount: float) -> void:
+	look_sensitivity = clampf(look_sensitivity + amount, 0.002, 0.015)
+	message_label.text = "SENSIBILIDADE: %.3f" % look_sensitivity
 
 func _shoot() -> void:
 	if ammo <= 0:
