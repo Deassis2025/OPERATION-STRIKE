@@ -1,34 +1,9 @@
 <!doctype html>
-<html lang="pt-BR">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-  <meta name="theme-color" content="#101820">
-  <title>OPERATION STRIKE</title>
-  <link rel="stylesheet" href="style.css">
-  <script type="importmap">
-    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}
-  </script>
-</head>
-<body>
-  <div id="game"></div>
-  <div id="loading">CARREGANDO OPERATION STRIKE...</div>
-  <header class="topbar">
-    <div class="brand">OPERATION <b>STRIKE</b></div>
-    <div class="status"><span class="dot"></span> TREINAMENTO</div>
-  </header>
-  <div id="hud">
-    <div class="mission">MISSÃO: ELIMINE OS BOTS</div>
-    <div class="stats"><span>ALVOS: <b id="remaining">3</b></span><span>VIDA: <b id="health">100</b></span></div>
-    <div id="message">Toque em JOGAR para iniciar</div>
-    <button id="start">JOGAR</button>
-  </div>
-  <div id="crosshair">+</div>
-  <div id="controls">
-    <div id="stick-zone"><div id="stick"><div></div></div></div>
-    <div id="look-hint">ARRASTE PARA MIRAR</div>
-    <button id="fire">ATIRAR</button>
-  </div>
-  <script type="module" src="game.js"></script>
-</body>
-</html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#101820"><title>OPERATION STRIKE</title><link rel="stylesheet" href="style.css"><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script></head>
+<body><div id="game"></div><div id="loading">OPERATION STRIKE · INICIALIZANDO</div>
+<header class="topbar"><div class="brand">OPERATION <b>STRIKE</b></div><div class="status"><i></i> ALPHA TEST</div></header>
+<section id="lobby"><div class="logo">OPERATION <b>STRIKE</b></div><p>ESCOLHA SUA OPERAÇÃO</p><div class="mode-row"><button class="mode selected" data-mode="team">BATALHA DE EQUIPE <small>4 vs 4</small></button><button class="mode" data-mode="br">BATTLE ROYALE <small>ÚLTIMO SOBREVIVENTE</small></button></div><div class="brief">ARENA DE TREINAMENTO · COMBATE CONTRA BOTS</div><button id="start">ENTRAR NA PARTIDA</button></section>
+<div id="hud"><div class="mission" id="mission">BATALHA DE EQUIPE · 4 VS 4</div><div class="stats"><span>INIMIGOS <b id="remaining">4</b></span><span>VIDA <b id="health">100</b></span><span>COLETE <b id="armor">50</b></span></div><div id="message">PREPARE-SE</div><div class="bottom-hud"><span id="weapon">RIFLE TÁTICO</span><span id="ammo">30 / 120</span></div></div>
+<div id="crosshair"><span></span></div>
+<div id="controls"><div id="stick-zone"><div id="stick"><div></div></div></div><div id="look-hint">DESLIZE A TELA PARA MIRAR</div><div class="actions"><button id="aim" class="action">MIRA</button><button id="jump" class="action">PULAR</button><button id="slide" class="action">SLIDE</button><button id="prone" class="action">DEITAR</button><button id="reload" class="action">RECARREGAR</button></div><button id="fire">ATIRAR</button></div>
+<script type="module" src="game.js"></script></body></html>
