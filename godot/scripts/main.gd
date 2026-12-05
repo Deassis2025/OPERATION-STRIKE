@@ -62,10 +62,10 @@ func _input(event: InputEvent) -> void:
 		elif event.index == look_touch:
 			look_touch = -1
 	elif event is InputEventScreenDrag and event.index == look_touch:
-		var delta := event.position - last_touch
+		var drag_delta: Vector2 = event.position - last_touch
 		last_touch = event.position
-		yaw -= delta.x * 0.006
-		pitch = clampf(pitch - delta.y * 0.004, -0.65, 0.35)
+		yaw -= drag_delta.x * 0.006
+		pitch = clampf(pitch - drag_delta.y * 0.004, -0.65, 0.35)
 
 func _build_world() -> void:
 	var world_env := WorldEnvironment.new()
