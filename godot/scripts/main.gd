@@ -138,6 +138,34 @@ func _make_soldier(color: Color) -> Node3D:
 	uniform.roughness = 0.95
 	torso.material_override = uniform
 	root.add_child(torso)
+
+	# Pernas, botas e bracos para formar um soldado completo.
+	for side in [-1.0, 1.0]:
+		var leg := MeshInstance3D.new()
+		var leg_mesh := CapsuleMesh.new()
+		leg_mesh.radius = 0.16
+		leg_mesh.height = 0.82
+		leg.mesh = leg_mesh
+		leg.position = Vector3(0.17 * side, 0.39, 0.0)
+		leg.material_override = uniform
+		root.add_child(leg)
+		var boot := MeshInstance3D.new()
+		var boot_mesh := BoxMesh.new()
+		boot_mesh.size = Vector3(0.27, 0.16, 0.38)
+		boot.mesh = boot_mesh
+		boot.position = Vector3(0.17 * side, 0.10, -0.06)
+		boot.material_override = uniform
+		root.add_child(boot)
+		var arm := MeshInstance3D.new()
+		var arm_mesh := CapsuleMesh.new()
+		arm_mesh.radius = 0.14
+		arm_mesh.height = 0.82
+		arm.mesh = arm_mesh
+		arm.position = Vector3(0.40 * side, 1.25, -0.22)
+		arm.rotation.z = deg_to_rad(25.0 * side)
+		arm.material_override = uniform
+		root.add_child(arm)
+
 	var head := MeshInstance3D.new()
 	var sphere := SphereMesh.new()
 	sphere.radius = 0.22
@@ -148,6 +176,16 @@ func _make_soldier(color: Color) -> Node3D:
 	skin.albedo_color = Color(0.55, 0.39, 0.29)
 	head.material_override = skin
 	root.add_child(head)
+	var visor := MeshInstance3D.new()
+	var visor_mesh := BoxMesh.new()
+	visor_mesh.size = Vector3(0.30, 0.10, 0.055)
+	visor.mesh = visor_mesh
+	visor.position = Vector3(0, 1.84, -0.205)
+	var visor_mat := StandardMaterial3D.new()
+	visor_mat.albedo_color = Color(0.035, 0.07, 0.075)
+	visor_mat.metallic = 0.35
+	visor.material_override = visor_mat
+	root.add_child(visor)
 	var helmet := MeshInstance3D.new()
 	var helmet_mesh := SphereMesh.new()
 	helmet_mesh.radius = 0.25
@@ -162,7 +200,7 @@ func _make_soldier(color: Color) -> Node3D:
 	var rifle_mesh := BoxMesh.new()
 	rifle_mesh.size = Vector3(0.12, 0.13, 0.9)
 	rifle.mesh = rifle_mesh
-	rifle.position = Vector3(0.32, 1.25, -0.32)
+	rifle.position = Vector3(0.27, 1.22, -0.58)
 	var rifle_mat := StandardMaterial3D.new()
 	rifle_mat.albedo_color = Color(0.08, 0.09, 0.08)
 	rifle.material_override = rifle_mat
