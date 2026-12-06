@@ -20,7 +20,10 @@ var reserve_ammo := 120
 var fire_cooldown := 0.0
 var jump_requested := false
 var look_touch := -1
+var move_touch := -1
 var last_touch := Vector2.ZERO
+var joystick_base: Panel
+var joystick_knob: Panel
 var hud_label: Label
 var ammo_label: Label
 var health_label: Label
@@ -61,18 +64,40 @@ func _physics_process(delta: float) -> void:
 	_update_bots(delta)
 
 func _input(event: InputEvent) -> void:
+	var screen_size := get_viewport().get_visible_rect().size
 	if event is InputEventScreenTouch:
 		if event.pressed:
-			if event.position.x > get_viewport().get_visible_rect().size.x * 0.42:
+			if event.position.x < screen_size.x * 0.43 and event.position.y > screen_size.y * 0.40 and move_touch == -1:
+				move_touch = event.index
+				_update_virtual_joystick(event.position)
+			elif event.position.x > screen_size.x * 0.42 and look_touch == -1:
 				look_touch = event.index
 				last_touch = event.position
+		else:
+			if event.index == move_touch:
+				move_touch = -1
+				move_axis = Vector2.ZERO
+				if is_instance_valid(joystick_knob):
+					joystick_knob.position = Vector2(43, 43)
+			elif event.index == look_touch:
+				look_touch = -1
+	elif event is InputEventScreenDrag:
+		if event.index == move_touch:
+			_update_virtual_joystick(event.position)
 		elif event.index == look_touch:
-			look_touch = -1
-	elif event is InputEventScreenDrag and event.index == look_touch:
-		var drag_delta: Vector2 = event.position - last_touch
-		last_touch = event.position
-		yaw -= drag_delta.x * look_sensitivity
-		pitch = clampf(pitch - drag_delta.y * look_sensitivity * 0.67, -0.65, 0.35)
+			var drag_delta: Vector2 = event.position - last_touch
+			last_touch = event.position
+			yaw -= drag_delta.x * look_sensitivity
+			pitch = clampf(pitch - drag_delta.y * look_sensitivity * 0.67, -0.65, 0.35)
+
+func _update_virtual_joystick(touch_position: Vector2) -> void:
+	if not is_instance_valid(joystick_base) or not is_instance_valid(joystick_knob):
+		return
+	var center := joystick_base.get_global_rect().get_center()
+	var offset := touch_position - center
+	var limited := offset.limit_length(43.0)
+	joystick_knob.position = Vector2(43, 43) + limited
+	move_axis = Vector2(limited.x / 43.0, -limited.y / 43.0)
 
 func _build_world() -> void:
 	var world_env := WorldEnvironment.new()
@@ -312,7 +337,7 @@ func _build_hud() -> void:
 	message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	root.add_child(message_label)
 
-	var controls_hint := _make_label("LADO ESQUERDO: MOVIMENTO  •  ARRASTE À DIREITA: OLHAR", 11, Color(0.86, 0.9, 0.9))
+	var controls_hint := _make_label("JOYSTICK ESQUERDO: MOVIMENTO  •  ARRASTE À DIREITA: OLHAR", 11, Color(0.86, 0.9, 0.9))
 	controls_hint.anchor_top = 1.0
 	controls_hint.anchor_bottom = 1.0
 	controls_hint.offset_left = 18
@@ -321,16 +346,42 @@ func _build_hud() -> void:
 	controls_hint.offset_bottom = -8
 	root.add_child(controls_hint)
 
-	_add_button(root, "↑", Vector2(92, -180), Vector2(64, 58), "forward")
-	_add_button(root, "↓", Vector2(92, -55), Vector2(64, 58), "back")
-	_add_button(root, "←", Vector2(25, -117), Vector2(64, 58), "left")
-	_add_button(root, "→", Vector2(159, -117), Vector2(64, 58), "right")
+	_build_virtual_joystick(root)
 	_add_button(root, "ATIRAR", Vector2(-130, -115), Vector2(110, 90), "fire")
 	_add_button(root, "RECARREGAR", Vector2(-145, -45), Vector2(125, 42), "reload")
 	_add_button(root, "PULAR", Vector2(-260, -65), Vector2(95, 48), "jump")
 	_add_button(root, "MIRA", Vector2(-130, -220), Vector2(100, 54), "aim")
 	_add_button(root, "SENS -", Vector2(-250, -220), Vector2(82, 42), "sens_down")
 	_add_button(root, "SENS +", Vector2(-160, -270), Vector2(82, 42), "sens_up")
+
+func _build_virtual_joystick(parent: Control) -> void:
+	joystick_base = Panel.new()
+	joystick_base.anchor_top = 1.0
+	joystick_base.anchor_bottom = 1.0
+	joystick_base.offset_left = 34
+	joystick_base.offset_right = 184
+	joystick_base.offset_top = -194
+	joystick_base.offset_bottom = -44
+	joystick_base.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var base_style := StyleBoxFlat.new()
+	base_style.bg_color = Color(0.04, 0.08, 0.09, 0.48)
+	base_style.border_color = Color(0.85, 0.72, 0.42, 0.75)
+	base_style.set_border_width_all(3)
+	base_style.set_corner_radius_all(75)
+	joystick_base.add_theme_stylebox_override("panel", base_style)
+	parent.add_child(joystick_base)
+
+	joystick_knob = Panel.new()
+	joystick_knob.position = Vector2(43, 43)
+	joystick_knob.size = Vector2(64, 64)
+	joystick_knob.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var knob_style := StyleBoxFlat.new()
+	knob_style.bg_color = Color(0.72, 0.59, 0.34, 0.82)
+	knob_style.border_color = Color(1.0, 0.86, 0.55, 0.95)
+	knob_style.set_border_width_all(2)
+	knob_style.set_corner_radius_all(32)
+	joystick_knob.add_theme_stylebox_override("panel", knob_style)
+	joystick_base.add_child(joystick_knob)
 
 func _make_label(text_value: String, font_size: int, color: Color) -> Label:
 	var label := Label.new()
